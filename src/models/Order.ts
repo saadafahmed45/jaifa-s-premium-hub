@@ -36,6 +36,11 @@ export interface IOrder extends Document {
   paymentMethod: "cod" | "card" | "bkash";
   paymentStatus: "pending" | "paid" | "authorized";
   orderStatus: "pending" | "confirmed" | "atelier_crafting" | "shipped" | "delivered" | "cancelled";
+  trackingNumber?: string;
+  courierName?: string;
+  adminNotes?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 const OrderSchema = new Schema<IOrder>(
@@ -81,6 +86,9 @@ const OrderSchema = new Schema<IOrder>(
       enum: ["pending", "confirmed", "atelier_crafting", "shipped", "delivered", "cancelled"],
       default: "confirmed",
     },
+    trackingNumber: { type: String, default: "" },
+    courierName: { type: String, default: "" },
+    adminNotes: { type: String, default: "" },
   },
   { timestamps: true }
 );

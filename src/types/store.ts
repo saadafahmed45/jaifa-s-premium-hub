@@ -147,6 +147,9 @@ export interface OrderRecord {
     | "shipped"
     | "delivered"
     | "cancelled";
+  trackingNumber?: string;
+  courierName?: string;
+  adminNotes?: string;
   createdAt?: string;
 }
 

@@ -47,6 +47,37 @@ export async function POST(req: Request) {
   }
 }
 
+export async function PATCH(req: Request) {
+  const session = await auth();
+  if (session?.user?.role !== "admin") {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+  }
+  const db = await connectDB();
+  if (!db) {
+    return NextResponse.json({ error: "MongoDB not configured." }, { status: 503 });
+  }
+
+  const body = await req.json();
+  const slug = String(body.slug || "");
+  if (!slug) {
+    return NextResponse.json({ error: "Category slug required." }, { status: 400 });
+  }
+
+  const updated = await Category.findOneAndUpdate(
+    { slug },
+    {
+      name: body.name,
+      subtitle: body.subtitle,
+      description: body.description,
+      image: body.image,
+      displayOrder: Number(body.displayOrder) || 1,
+      isFeatured: body.isFeatured !== false,
+    },
+    { upsert: true, new: true }
+  );
+  return NextResponse.json({ category: updated });
+}
+
 export async function DELETE(req: Request) {
   const session = await auth();
   if (session?.user?.role !== "admin") {

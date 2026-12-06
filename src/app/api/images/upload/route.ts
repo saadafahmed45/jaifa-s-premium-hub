@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { connectDB } from "@/lib/mongodb";
+import { connectDB, hasMongoUri } from "@/lib/mongodb";
 import { ImageAsset } from "@/models/ImageAsset";
 
 const ALLOWED_TYPES = new Set([
@@ -51,10 +51,20 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Atelier Admin authorization required." }, { status: 403 });
   }
 
+  if (!hasMongoUri()) {
+    return NextResponse.json(
+      {
+        error:
+          "Replace the placeholder MONGODB_URI in .env.local with your real MongoDB Atlas URI (and restart npm run dev) to enable MongoDB image uploads.",
+      },
+      { status: 503 }
+    );
+  }
+
   const db = await connectDB();
   if (!db) {
     return NextResponse.json(
-      { error: "MongoDB connection required for image storage." },
+      { error: "MongoDB database unreachable. Check your MONGODB_URI and Atlas IP allowlist." },
       { status: 503 }
     );
   }

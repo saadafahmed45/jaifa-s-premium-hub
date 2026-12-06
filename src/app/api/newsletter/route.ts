@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { auth } from "@/auth";
 import { connectDB } from "@/lib/mongodb";
 import { NewsletterSubscriber } from "@/models/NewsletterSubscriber";
 
@@ -44,4 +45,22 @@ export async function POST(req: Request) {
     console.error("[JAIFA Newsletter]:", err);
     return NextResponse.json({ error: "Unable to process subscription." }, { status: 500 });
   }
+}
+
+export async function DELETE(req: Request) {
+  const session = await auth();
+  if (session?.user?.role !== "admin") {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+  }
+  const db = await connectDB();
+  if (!db) {
+    return NextResponse.json({ error: "MongoDB not configured." }, { status: 503 });
+  }
+  const { searchParams } = new URL(req.url);
+  const email = searchParams.get("email")?.toLowerCase();
+  if (!email) {
+    return NextResponse.json({ error: "Email required." }, { status: 400 });
+  }
+  await NewsletterSubscriber.findOneAndDelete({ email });
+  return NextResponse.json({ ok: true });
 }

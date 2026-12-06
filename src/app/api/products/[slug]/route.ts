@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { connectDB } from "@/lib/mongodb";
 import { getProductBySlug } from "@/lib/data";
+import { PRODUCTS } from "@/data/catalog";
 import { Product } from "@/models/Product";
 
 export async function GET(
@@ -31,8 +32,41 @@ export async function PATCH(
   }
 
   const { slug } = await params;
-  const body = await req.json();
-  const updated = await Product.findOneAndUpdate({ slug }, body, { new: true });
+  const rawBody = await req.json();
+  // Strip immutable Mongoose metadata if passed by client
+  const { _id, __v, createdAt, updatedAt, ...safeBody } = rawBody;
+  void _id;
+  void __v;
+  void createdAt;
+  void updatedAt;
+
+  if (safeBody.priceBDT !== undefined) {
+    safeBody.priceBDT = Number(safeBody.priceBDT) || 0;
+  }
+  if (safeBody.priceUSD !== undefined) {
+    safeBody.priceUSD = Number(safeBody.priceUSD) || 0;
+  }
+  if ("compareAtPriceBDT" in safeBody) {
+    safeBody.compareAtPriceBDT = safeBody.compareAtPriceBDT
+      ? Number(safeBody.compareAtPriceBDT)
+      : null;
+  }
+  if ("compareAtPriceUSD" in safeBody) {
+    safeBody.compareAtPriceUSD = safeBody.compareAtPriceUSD
+      ? Number(safeBody.compareAtPriceUSD)
+      : null;
+  }
+
+  let updated = await Product.findOneAndUpdate({ slug }, { $set: safeBody }, { new: true });
+
+  // If DB wasn't seeded yet, materialize the fallback product + edits cleanly
+  if (!updated) {
+    const fallback = PRODUCTS.find((p) => p.slug === slug);
+    if (fallback) {
+      updated = await Product.create({ ...fallback, ...safeBody, slug });
+    }
+  }
+
   if (!updated) {
     return NextResponse.json({ error: "Product not found" }, { status: 404 });
   }

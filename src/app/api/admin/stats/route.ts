@@ -92,6 +92,7 @@ export async function GET() {
       },
       ...analytics,
       orders: [],
+      subscribers: [],
       products: PRODUCTS,
       categories: CATEGORIES,
       users: [],
@@ -113,7 +114,7 @@ export async function GET() {
     heroSlides,
     settingsDoc,
     images,
-    subscriberCount,
+    subscribers,
   ] = await Promise.all([
     Product.find().sort({ createdAt: -1 }).lean(),
     Category.find().sort({ displayOrder: 1 }).lean(),
@@ -128,7 +129,7 @@ export async function GET() {
       .sort({ createdAt: -1 })
       .limit(80)
       .lean(),
-    NewsletterSubscriber.countDocuments(),
+    NewsletterSubscriber.find().sort({ createdAt: -1 }).limit(100).lean(),
   ]);
 
   const effectiveProducts = products.length ? products : PRODUCTS;
@@ -144,12 +145,17 @@ export async function GET() {
       revenueBDT,
       customerCount: users.length || 1,
       imageCount: images.length,
-      subscriberCount,
+      subscriberCount: subscribers.length,
       couponCount: coupons.length || DEFAULT_COUPONS.length,
       reviewCount: reviews.length || REVIEWS.length,
     },
     ...analytics,
     orders,
+    subscribers: subscribers.map((s) => ({
+      email: s.email,
+      source: s.source,
+      createdAt: (s as unknown as { createdAt?: Date }).createdAt,
+    })),
     products: effectiveProducts,
     categories: effectiveCategories,
     users: users.map((u) => ({

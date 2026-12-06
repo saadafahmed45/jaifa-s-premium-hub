@@ -35,12 +35,17 @@ export async function PATCH(
 
   const { orderNumber } = await params;
   const body = await req.json();
+
+  const updateFields: Record<string, unknown> = {};
+  if (body.orderStatus) updateFields.orderStatus = body.orderStatus;
+  if (body.paymentStatus) updateFields.paymentStatus = body.paymentStatus;
+  if (body.trackingNumber !== undefined) updateFields.trackingNumber = String(body.trackingNumber);
+  if (body.courierName !== undefined) updateFields.courierName = String(body.courierName);
+  if (body.adminNotes !== undefined) updateFields.adminNotes = String(body.adminNotes);
+
   const updated = await Order.findOneAndUpdate(
     { orderNumber },
-    {
-      ...(body.orderStatus ? { orderStatus: body.orderStatus } : {}),
-      ...(body.paymentStatus ? { paymentStatus: body.paymentStatus } : {}),
-    },
+    { $set: updateFields },
     { new: true }
   );
 
@@ -49,4 +54,26 @@ export async function PATCH(
   }
 
   return NextResponse.json({ order: updated });
+}
+
+export async function DELETE(
+  _req: Request,
+  { params }: { params: Promise<{ orderNumber: string }> }
+) {
+  const session = await auth();
+  if (session?.user?.role !== "admin") {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+  }
+
+  const db = await connectDB();
+  if (!db) {
+    return NextResponse.json({ error: "MongoDB not configured" }, { status: 503 });
+  }
+
+  const { orderNumber } = await params;
+  const deleted = await Order.findOneAndDelete({ orderNumber });
+  if (!deleted) {
+    return NextResponse.json({ error: "Order not found" }, { status: 404 });
+  }
+  return NextResponse.json({ ok: true });
 }
