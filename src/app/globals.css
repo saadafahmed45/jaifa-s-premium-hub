@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+:root {
+  --ivory: #FDF7F5;
+  --champagne: #F4E1E3;
+  --beige: #DFC4C8;
+  --espresso: #342327;
+  --burgundy: #9A5665;
+  --taupe: #7D6368;
+  --pure-white: #FFFFFF;
+}
+
+@theme inline {
+  --color-ivory: var(--ivory);
+  --color-champagne: var(--champagne);
+  --color-beige: var(--beige);
+  --color-espresso: var(--espresso);
+  --color-burgundy: var(--burgundy);
+  --color-taupe: var(--taupe);
+  --color-white: var(--pure-white);
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--ivory);
+  color: var(--espresso);
+}
+
+body {
+  background-color: var(--ivory);
+  color: var(--espresso);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: var(--burgundy);
+  color: var(--ivory);
+}
+
+/* Custom subtle editorial scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ivory);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--beige);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--taupe);
+}
+
+/* Hero subtle Ken Burns motion */
+@keyframes jaifaHeroZoom {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.07);
+  }
+}
+
+.jaifa-hero-zoom {
+  animation: jaifaHeroZoom 14s ease-out forwards;
+}
+
+/* Custom Swiper overrides */
+.jaifa-swiper .swiper-pagination-bullet {
+  width: 24px;
+  height: 2px;
+  border-radius: 0;
+  background: rgba(253, 247, 245, 0.45);
+  opacity: 1;
+  transition: all 0.35s ease;
+}
+
+.jaifa-swiper .swiper-pagination-bullet-active {
+  width: 44px;
+  background: #FDF7F5;
+}
+
+.jaifa-reviews-swiper .swiper-pagination-bullet {
+  width: 18px;
+  height: 2px;
+  border-radius: 0;
+  background: rgba(52, 35, 39, 0.22);
+  opacity: 1;
+  transition: all 0.3s ease;
+}
+
+.jaifa-reviews-swiper .swiper-pagination-bullet-active {
+  width: 34px;
+  background: #9A5665;
+}
